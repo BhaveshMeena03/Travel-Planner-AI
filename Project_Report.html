@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+        line-height: 1.7;
+        color: #333;
+        font-size: 14px;
+    }
+    h1 {
+        color: #1a1a2e;
+        border-bottom: 3px solid #16213e;
+        padding-bottom: 10px;
+        font-size: 28px;
+    }
+    h2 {
+        color: #16213e;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+        margin-top: 35px;
+        font-size: 22px;
+    }
+    h3 {
+        color: #0f3460;
+        font-size: 18px;
+    }
+    code {
+        background: #f4f4f4;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 13px;
+    }
+    pre {
+        background: #f8f8f8;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 15px;
+        overflow-x: auto;
+        font-size: 12px;
+    }
+    pre code {
+        background: none;
+        padding: 0;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 15px 0;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px 12px;
+        text-align: left;
+    }
+    th {
+        background: #16213e;
+        color: white;
+    }
+    tr:nth-child(even) {
+        background: #f9f9f9;
+    }
+    hr {
+        border: none;
+        border-top: 2px solid #eee;
+        margin: 30px 0;
+    }
+    strong {
+        color: #1a1a2e;
+    }
+    ol, ul {
+        padding-left: 25px;
+    }
+    li {
+        margin-bottom: 5px;
+    }
+</style>
+</head>
+<body>
+<h1>Travel Planner AI - Project Report</h1>
+<h2>Build Your Own Project (BYOP) - AI/ML Executive Diploma</h2>
+<hr />
+<h2>1. Project Objectives</h2>
+<p>The goal of this project was to build an AI-powered virtual travel planner chatbot that helps users plan their vacations. The chatbot uses Google Gemini's <strong>function calling</strong> feature to interact with external tools and provide data-driven travel recommendations.</p>
+<h3>Key objectives:</h3>
+<ul>
+<li>Build a conversational AI assistant using LLM function calling</li>
+<li>Help users find hotels, create itineraries, check weather, and estimate budgets</li>
+<li>Support multiple currencies with focus on USD to INR conversion for Indian travelers</li>
+<li>Demonstrate how LLMs can be augmented with external tools and APIs</li>
+<li>Create a user-friendly, interactive chat experience</li>
+</ul>
+<hr />
+<h2>2. System Design &amp; Architecture</h2>
+<h3>2.1 High-Level Architecture</h3>
+<pre><code>┌─────────────┐     ┌──────────────────┐     ┌─────────────────────┐
+│   User       │────▶│   Gemini LLM     │────▶│  Function Calling   │
+│  (Query)     │     │  (Understands     │     │  (Decides which     │
+│              │◀────│   intent)         │◀────│   tool to use)      │
+└─────────────┘     └──────────────────┘     └─────────┬───────────┘
+                                                        │
+                    ┌───────────────┬───────────────┬────┴──────────┐
+                    ▼               ▼               ▼               ▼
+             ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌────────────┐
+             │   Hotel    │  │  Itinerary │  │  Weather   │  │ Attractions│
+             │   Finder   │  │  Generator │  │  Checker   │  │   Finder   │
+             └────────────┘  └────────────┘  └────────────┘  └────────────┘
+                    │                                               │
+                    ▼                                               ▼
+             ┌────────────┐                                  ┌────────────┐
+             │  Budget    │                                  │  Currency  │
+             │ Estimator  │                                  │ Converter  │
+             └────────────┘                                  └────────────┘
+</code></pre>
+<h3>2.2 Workflow</h3>
+<ol>
+<li><strong>User Input</strong>: The user types a natural language query (e.g., "Plan a 5-day trip to Tokyo")</li>
+<li><strong>Intent Analysis</strong>: Gemini LLM analyzes the query and determines which tools are needed</li>
+<li><strong>Function Calling</strong>: Gemini generates structured function call requests with appropriate arguments</li>
+<li><strong>Tool Execution</strong>: Our Python code executes the requested functions and retrieves data</li>
+<li><strong>Result Processing</strong>: Function results are sent back to Gemini</li>
+<li><strong>Response Generation</strong>: Gemini crafts a conversational, helpful response using the data</li>
+<li><strong>Multi-turn</strong>: The process repeats, with Gemini retaining conversation context</li>
+</ol>
+<h3>2.3 Components</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Purpose</th>
+<th>Data Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hotel Finder</td>
+<td>Find top 5 hotels with ratings and prices</td>
+<td>Local knowledge base</td>
+</tr>
+<tr>
+<td>Weather Checker</td>
+<td>7-day weather forecast</td>
+<td>Open-Meteo API (live)</td>
+</tr>
+<tr>
+<td>Attractions Finder</td>
+<td>Top attractions with tips and fees</td>
+<td>Local knowledge base</td>
+</tr>
+<tr>
+<td>Itinerary Generator</td>
+<td>Day-by-day travel schedule</td>
+<td>Algorithm + knowledge base</td>
+</tr>
+<tr>
+<td>Budget Estimator</td>
+<td>Trip cost breakdown (USD + INR)</td>
+<td>Calculated from hotel/food/transport data</td>
+</tr>
+<tr>
+<td>Currency Converter</td>
+<td>Convert between 7 currencies</td>
+<td>Exchange rate table</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. AI Model Used</h2>
+<h3>Model: Google Gemini 2.0 Flash</h3>
+<ul>
+<li><strong>Why Gemini?</strong>: It supports native function calling, is fast for conversational tasks, and integrates well with the Google Generative AI Python SDK</li>
+<li><strong>Why Flash over Pro?</strong>: Flash is faster and more cost-effective for this use case. Function calling works equally well on both models, and for a travel chatbot, response speed matters more than maximum reasoning depth</li>
+<li><strong>SDK</strong>: <code>google-generativeai</code> Python package</li>
+<li><strong>Function Calling</strong>: Used Gemini's built-in <code>Tool</code> and <code>FunctionDeclaration</code> classes to register 6 custom tools</li>
+</ul>
+<h3>How Function Calling Works</h3>
+<p>Function calling allows the LLM to interact with external tools instead of just generating text. Here's the process:</p>
+<ol>
+<li>We define functions with names, descriptions, and parameter schemas</li>
+<li>These are registered as "tools" when creating the Gemini model</li>
+<li>When a user asks a question, Gemini decides if it needs to call a tool</li>
+<li>If yes, it outputs a structured JSON with the function name and arguments</li>
+<li>Our code catches this, executes the function, and returns results</li>
+<li>Gemini uses those results to generate a final response</li>
+</ol>
+<p>This is powerful because the LLM can now access real-time data (like weather) and structured databases (like hotel info) instead of relying only on its training data.</p>
+<hr />
+<h2>4. Data Sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom Travel Database</td>
+<td>Local (Python dict)</td>
+<td>Hotels, attractions, costs for 6 destinations</td>
+</tr>
+<tr>
+<td>Open-Meteo API</td>
+<td>External API (free)</td>
+<td>Real-time weather forecasts</td>
+</tr>
+<tr>
+<td>Exchange Rate Table</td>
+<td>Local (hardcoded)</td>
+<td>Currency conversion (USD, INR, EUR, GBP, JPY, AED, IDR)</td>
+</tr>
+</tbody>
+</table>
+<h3>Destinations Covered</h3>
+<ul>
+<li>Paris, France</li>
+<li>Tokyo, Japan</li>
+<li>New York, USA</li>
+<li>London, UK</li>
+<li>Dubai, UAE</li>
+<li>Bali, Indonesia</li>
+</ul>
+<p>Each destination includes 5 hotels, 6-7 attractions, average daily costs, geographic coordinates, and best months to visit.</p>
+<hr />
+<h2>5. Implementation Details</h2>
+<h3>5.1 Tool Functions</h3>
+<p><strong>6 tools</strong> were implemented:</p>
+<ol>
+<li><strong>find_best_hotels(destination)</strong>: Returns top 5 hotels sorted by rating, with prices in both USD and INR</li>
+<li><strong>get_weather(destination)</strong>: Calls Open-Meteo API for live 7-day forecast, includes best months to visit</li>
+<li><strong>get_attractions(destination)</strong>: Returns attractions with entry fees (USD + INR), time needed, and insider tips</li>
+<li><strong>get_itinerary(destination, num_days)</strong>: Generates day-by-day schedule distributing attractions, meals, and free time</li>
+<li><strong>estimate_budget(destination, num_days, budget_level)</strong>: Calculates total trip cost with breakdown in both USD and INR for budget/medium/luxury tiers</li>
+<li><strong>convert_currency(amount, from_currency, to_currency)</strong>: Converts between 7 currencies using cross-rate calculation</li>
+</ol>
+<h3>5.2 Function Call Handler</h3>
+<p>The handler manages the bridge between Gemini's function call requests and our Python functions:
+- Maps function names to callable Python functions
+- Extracts and passes arguments
+- Handles multiple function calls in a single response (loop with safety limit)
+- Returns structured results back to Gemini</p>
+<h3>5.3 Chat Interface</h3>
+<p>Two modes are available:
+- <strong>Demo mode</strong>: Pre-written queries demonstrating different capabilities
+- <strong>Interactive mode</strong>: Free-form chat where users can type anything</p>
+<h3>5.4 Currency Support</h3>
+<p>All monetary values are shown in both USD and INR (1 USD ≈ ₹85.5). The currency converter supports 7 currencies commonly used by travelers: USD, INR, EUR, GBP, JPY, AED, IDR.</p>
+<hr />
+<h2>6. Key Design Decisions</h2>
+<ol>
+<li>
+<p><strong>Gemini over OpenAI</strong>: Chose Gemini because it's free with existing subscription, has excellent function calling support, and the Python SDK is well-documented</p>
+</li>
+<li>
+<p><strong>Local knowledge base over APIs</strong>: Used a curated local database instead of calling TripAdvisor/Booking.com APIs. This keeps the project self-contained, avoids API costs, and ensures consistent demo results</p>
+</li>
+<li>
+<p><strong>Open-Meteo for weather</strong>: Selected this API specifically because it's free, requires no API key, and provides detailed forecasts. Perfect for a student project</p>
+</li>
+<li>
+<p><strong>Dual currency display</strong>: Added INR alongside USD throughout the project since many travelers plan budgets in their local currency. This also gave us an extra tool to demonstrate function calling</p>
+</li>
+<li>
+<p><strong>Multi-turn chat support</strong>: Used Gemini's chat session to maintain conversation context, allowing natural follow-up questions</p>
+</li>
+<li>
+<p><strong>Safety limit on function calling loop</strong>: Added a max_iterations=5 guard to prevent infinite loops if Gemini keeps requesting function calls</p>
+</li>
+</ol>
+<hr />
+<h2>7. Challenges Faced</h2>
+<h3>Challenge 1: Handling Multiple Simultaneous Function Calls</h3>
+<p><strong>Problem</strong>: When a user asks for a "complete trip plan," Gemini might try to call 3-4 functions (hotels, itinerary, budget, weather) in a single response.
+<strong>Solution</strong>: Built a loop in the function handler that processes all function calls in a response, sends all results back, and repeats until Gemini provides a text response.</p>
+<h3>Challenge 2: Weather API Response Parsing</h3>
+<p><strong>Problem</strong>: Open-Meteo returns weather conditions as numeric codes (0, 1, 2, 3...) instead of readable descriptions.
+<strong>Solution</strong>: Created a mapping dictionary that converts weather codes to human-readable strings like "Clear sky," "Partly cloudy," etc.</p>
+<h3>Challenge 3: Itinerary Time Management</h3>
+<p><strong>Problem</strong>: Initially, the itinerary generator would pack too many attractions into a single day, making it unrealistic.
+<strong>Solution</strong>: Added time tracking per day (10-hour budget), accounted for travel time between places (+1 hour buffer), and inserted meal breaks automatically.</p>
+<h3>Challenge 4: Currency Conversion Accuracy</h3>
+<p><strong>Problem</strong>: Exchange rates change daily, but using a paid forex API seemed excessive for this project.
+<strong>Solution</strong>: Used approximate hardcoded rates with a clear note that rates are approximate. In a production app, this would be replaced with a live API.</p>
+<h3>Challenge 5: Conversation Context Retention</h3>
+<p><strong>Problem</strong>: Users expect to say "book a hotel there" after asking about Paris, without repeating the city name.
+<strong>Solution</strong>: Gemini's chat session automatically maintains context, so follow-up questions work naturally without extra code.</p>
+<hr />
+<h2>8. Lessons Learned</h2>
+<ol>
+<li>
+<p><strong>Function calling transforms LLMs</strong>: Instead of just generating text from training data, function calling lets LLMs access real-time data and perform actual computations. This is a game-changer for building practical AI applications.</p>
+</li>
+<li>
+<p><strong>Schema design matters</strong>: The quality of function descriptions and parameter schemas directly impacts how well the LLM uses the tools. Clear, specific descriptions lead to better function call decisions.</p>
+</li>
+<li>
+<p><strong>Error handling is crucial</strong>: External APIs can fail, user inputs can be unexpected. Building robust error handling (try/except, fallback messages) makes the chatbot much more reliable.</p>
+</li>
+<li>
+<p><strong>Simple architecture can be powerful</strong>: Even with a local database and one external API, the chatbot provides genuinely useful travel planning help. You don't always need complex infrastructure.</p>
+</li>
+<li>
+<p><strong>Dual currency support adds real value</strong>: A small feature like showing INR alongside USD makes the tool significantly more useful for Indian travelers. Small UX touches matter.</p>
+</li>
+</ol>
+<hr />
+<h2>9. Possible Future Improvements</h2>
+<ul>
+<li>Add more destinations (currently 6, could expand to 20+)</li>
+<li>Integrate with real hotel booking APIs (Booking.com, Agoda)</li>
+<li>Add flight search using Skyscanner API</li>
+<li>Use live exchange rates from a forex API</li>
+<li>Add image generation for destination previews</li>
+<li>Export itineraries to PDF</li>
+<li>Add user preference learning (budget, travel style, interests)</li>
+<li>Compare multiple destinations side by side</li>
+</ul>
+<hr />
+<h2>10. Conclusion</h2>
+<p>This project demonstrates how LLM function calling can be used to build a practical, useful AI application. By combining Google Gemini's language understanding with custom tools for hotel search, weather forecasting, itinerary generation, budget estimation, and currency conversion, the Travel Planner AI provides a comprehensive travel planning experience.</p>
+<p>The chatbot successfully addresses real-world needs: users can discover hotels, plan day-by-day itineraries, check weather conditions, estimate costs in their local currency (INR), and have natural multi-turn conversations — all through a simple chat interface.</p>
+<p>The function calling paradigm proves that LLMs are most powerful not as standalone text generators, but as intelligent orchestrators that can leverage external tools and data sources to deliver actionable, data-driven insights.</p>
+</body>
+</html>
